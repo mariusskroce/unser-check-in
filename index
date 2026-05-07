@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unser Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#FAF6F0; --warm-white:#FDF9F4; --sand:#E8DDD0;
+    --terracotta:#C4714A; --terracotta-light:#D9937A;
+    --sage:#7A9E8E; --sage-light:#A8C4B8;
+    --deep:#2C2420; --mid:#6B5B52; --light:#A8958A; --accent:#E8A87C;
+    --p1:#C4714A; --p1-light:#F0DDD4;
+    --p2:#7A9E8E; --p2-light:#D4E8E1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--cream);font-family:'Lato',sans-serif;color:var(--deep);min-height:100vh;overflow-x:hidden;}
+
+  .bg-blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.15;pointer-events:none;z-index:0;animation:floatBlob 18s ease-in-out infinite;}
+  .bg-blob-1{width:500px;height:500px;background:var(--terracotta);top:-100px;right:-100px;}
+  .bg-blob-2{width:400px;height:400px;background:var(--sage);bottom:-100px;left:-80px;animation-delay:-6s;}
+  .bg-blob-3{width:300px;height:300px;background:var(--accent);top:40%;left:30%;animation-delay:-12s;}
+  @keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-30px) scale(1.05)}66%{transform:translate(-15px,20px) scale(0.95)}}
+
+  .container{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:40px 24px 80px;}
+
+  header{text-align:center;margin-bottom:48px;opacity:0;animation:fadeSlideUp 0.8s ease forwards 0.1s;}
+  .header-eyebrow{font-weight:300;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--terracotta);margin-bottom:12px;}
+  h1{font-family:'Playfair Display',serif;font-size:clamp(34px,6vw,52px);font-weight:400;line-height:1.15;}
+  h1 em{font-style:italic;color:var(--terracotta);}
+  .header-sub{margin-top:16px;font-size:15px;font-weight:300;color:var(--mid);line-height:1.7;max-width:420px;margin-left:auto;margin-right:auto;}
+  .divider{width:40px;height:2px;background:linear-gradient(90deg,var(--terracotta),var(--sage));margin:20px auto 0;border-radius:2px;}
+
+  .progress-bar-wrap{background:var(--sand);border-radius:99px;height:4px;margin-bottom:16px;overflow:hidden;}
+  .progress-bar-fill{height:100%;border-radius:99px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1);width:0%;}
+  .pb-p1 .progress-bar-fill{background:linear-gradient(90deg,var(--p1),var(--terracotta-light));}
+  .pb-p2 .progress-bar-fill{background:linear-gradient(90deg,var(--p2),var(--sage-light));}
+
+  .step-label{text-align:center;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--light);margin-bottom:28px;font-weight:400;}
+
+  .person-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;}
+  .pb-badge-p1{background:var(--p1-light);color:var(--p1);}
+  .pb-badge-p2{background:var(--p2-light);color:var(--p2);}
+  .badge-dot{width:8px;height:8px;border-radius:50%;}
+  .bd-p1{background:var(--p1);}
+  .bd-p2{background:var(--p2);}
+
+  .card{background:var(--warm-white);border:1px solid rgba(196,113,74,0.12);border-radius:20px;padding:36px 32px;margin-bottom:20px;box-shadow:0 2px 20px rgba(44,36,32,0.06);transition:box-shadow 0.3s,transform 0.3s;}
+  .card:hover{box-shadow:0 8px 40px rgba(44,36,32,0.10);transform:translateY(-1px);}
+  .card-p2{border-color:rgba(122,158,142,0.22);}
+
+  .question-block{display:none;opacity:0;}
+  .question-block.active{display:block;animation:fadeSlideUp 0.5s ease forwards;}
+  @keyframes fadeSlideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+  .question-number{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--terracotta-light);font-weight:400;margin-bottom:10px;}
+  .qnum-p2{color:var(--sage)!important;}
+  .question-text{font-family:'Playfair Display',serif;font-size:clamp(18px,3vw,22px);font-weight:400;line-height:1.45;color:var(--deep);margin-bottom:8px;}
+  .question-hint{font-size:13px;font-weight:300;color:var(--light);line-height:1.6;margin-bottom:24px;font-style:italic;}
+
+  .scale-wrap{display:flex;gap:6px;flex-wrap:wrap;}
+  .scale-btn{flex:1;min-width:40px;height:50px;border:1.5px solid var(--sand);border-radius:12px;background:transparent;font-family:'Playfair Display',serif;font-size:16px;color:var(--mid);cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+  .scale-btn:hover{border-color:var(--terracotta-light);color:var(--terracotta);background:rgba(196,113,74,0.06);}
+  .sel-scale-p1{border-color:var(--p1)!important;background:var(--p1)!important;color:white!important;box-shadow:0 4px 12px rgba(196,113,74,0.3);transform:scale(1.05);}
+  .sel-scale-p2{border-color:var(--p2)!important;background:var(--p2)!important;color:white!important;box-shadow:0 4px 12px rgba(122,158,142,0.3);transform:scale(1.05);}
+  .scale-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--light);font-weight:300;}
+
+  textarea{width:100%;border:1.5px solid var(--sand);border-radius:14px;padding:16px 18px;font-family:'Lato',sans-serif;font-size:15px;font-weight:300;color:var(--deep);background:transparent;resize:none;min-height:120px;transition:border-color 0.2s,box-shadow 0.2s;line-height:1.7;}
+  textarea::placeholder{color:var(--light);}
+  textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(122,158,142,0.15);}
+
+  .option-list{display:flex;flex-direction:column;gap:10px;}
+  .option-btn{text-align:left;padding:14px 18px;border:1.5px solid var(--sand);border-radius:12px;background:transparent;font-family:'Lato',sans-serif;font-size:14px;font-weight:400;color:var(--mid);cursor:pointer;transition:all 0.2s;line-height:1.5;}
+  .option-btn:hover{border-color:var(--sage-light);color:var(--deep);background:rgba(122,158,142,0.07);}
+  .sel-opt-p1{border-color:var(--p1)!important;background:var(--p1)!important;color:white!important;}
+  .sel-opt-p2{border-color:var(--p2)!important;background:var(--p2)!important;color:white!important;}
+
+  .nav{display:flex;gap:12px;margin-top:28px;align-items:center;}
+  .btn-back{padding:14px 22px;border:1.5px solid var(--sand);border-radius:12px;background:transparent;font-family:'Lato',sans-serif;font-size:14px;color:var(--mid);cursor:pointer;transition:all 0.2s;}
+  .btn-back:hover{border-color:var(--mid);color:var(--deep);}
+  .btn-next{flex:1;padding:16px 28px;border:none;border-radius:12px;color:white;font-family:'Lato',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+  .btn-p1{background:linear-gradient(135deg,var(--p1),var(--terracotta-light));box-shadow:0 4px 16px rgba(196,113,74,0.3);}
+  .btn-p2{background:linear-gradient(135deg,var(--p2),var(--sage-light));box-shadow:0 4px 16px rgba(122,158,142,0.3);}
+  .btn-next:hover{transform:translateY(-1px);filter:brightness(1.06);}
+  .btn-next:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none;box-shadow:none;}
+
+  /* Start */
+  .start-card{text-align:center;padding:48px 32px;opacity:0;animation:fadeSlideUp 0.7s ease forwards 0.5s;}
+  .start-icon{font-size:44px;margin-bottom:20px;}
+  .start-desc{font-size:14px;font-weight:300;color:var(--mid);line-height:1.75;max-width:380px;margin:0 auto 28px;}
+  .steps-row{display:flex;gap:10px;justify-content:center;margin-bottom:28px;flex-wrap:wrap;}
+  .step-pill{padding:7px 14px;background:var(--sand);border-radius:99px;font-size:12px;color:var(--mid);}
+
+  /* Transition */
+  .trans-card{text-align:center;padding:48px 32px;opacity:0;animation:fadeSlideUp 0.6s ease forwards 0.1s;}
+  .trans-icon{font-size:52px;margin-bottom:18px;}
+  .trans-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;color:var(--deep);margin-bottom:10px;}
+  .trans-text{font-size:14px;font-weight:300;color:var(--mid);line-height:1.75;max-width:360px;margin:0 auto 24px;}
+  .done-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:18px;background:var(--p1-light);color:var(--p1);}
+
+  /* Summary */
+  .sum-header{text-align:center;margin-bottom:32px;}
+  .sum-heart{font-size:40px;margin-bottom:14px;display:block;animation:pulse 2.5s ease infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .sum-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;color:var(--deep);margin-bottom:6px;}
+  .sum-sub{font-size:14px;font-weight:300;color:var(--mid);line-height:1.6;}
+  .sum-sec-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .sum-sec-title.c1{color:var(--p1);}
+  .sum-sec-title.c2{color:var(--p2);}
+  .sum-sec-title::after{content:'';flex:1;height:1px;background:var(--sand);}
+  .sum-item{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(232,221,208,0.5);}
+  .sum-item:last-child{border-bottom:none;margin:0;padding:0;}
+  .sum-q{font-size:12px;color:var(--light);font-style:italic;margin-bottom:4px;}
+  .sum-a{font-size:15px;color:var(--deep);line-height:1.5;}
+
+  /* Big eval btn */
+  .big-eval-btn{width:100%;padding:18px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--terracotta),var(--sage));color:white;font-family:'Playfair Display',serif;font-size:20px;font-weight:400;font-style:italic;cursor:pointer;transition:all 0.25s;margin-top:8px;box-shadow:0 6px 24px rgba(196,113,74,0.25);letter-spacing:0.3px;}
+  .big-eval-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(196,113,74,0.38);}
+
+  /* Joint */
+  .joint-header{text-align:center;margin-bottom:36px;}
+  .joint-emoji{font-size:48px;margin-bottom:14px;}
+  .joint-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:400;color:var(--deep);margin-bottom:8px;}
+  .joint-sub{font-size:14px;font-weight:300;color:var(--mid);line-height:1.7;}
+
+  .cmp-card{background:var(--warm-white);border:1px solid rgba(196,113,74,0.1);border-radius:20px;padding:26px 26px;margin-bottom:14px;}
+  .cmp-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--light);margin-bottom:14px;font-weight:400;}
+  .cmp-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .cmp-head{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+  .cmp-head.c1{color:var(--p1);}
+  .cmp-head.c2{color:var(--p2);}
+  .cmp-val{font-size:14px;color:var(--deep);line-height:1.55;}
+  .cmp-val em{font-style:normal;font-weight:300;color:var(--light);}
+
+  /* Scale compare visual */
+  .scale-vis{margin-top:14px;}
+  .scale-nums-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .scale-big{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;}
+  .scale-big.c1{color:var(--p1);}
+  .scale-big.c2{color:var(--p2);}
+  .scale-track{position:relative;height:10px;background:var(--sand);border-radius:99px;margin-bottom:8px;}
+  .scale-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2.5px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+  .sd-p1{background:var(--p1);}
+  .sd-p2{background:var(--p2);}
+  .scale-end-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--light);}
+
+  /* Diff strip */
+  .diff-strip{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(232,168,124,0.14);border:1px solid rgba(232,168,124,0.35);font-size:13px;color:var(--mid);font-weight:300;line-height:1.6;display:none;}
+  .diff-strip.show{display:block;}
+
+  /* Impulse */
+  .impulse-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 16px;border:1.5px solid rgba(196,113,74,0.22);border-radius:99px;background:transparent;font-size:13px;color:var(--terracotta);cursor:pointer;transition:all 0.2s;font-family:'Lato',sans-serif;}
+  .impulse-btn:hover{background:var(--p1-light);border-color:var(--p1);}
+  .impulse-panel{display:none;margin-top:12px;padding:16px 18px;background:linear-gradient(135deg,rgba(196,113,74,0.07),rgba(122,158,142,0.07));border:1px solid rgba(196,113,74,0.14);border-radius:14px;}
+  .impulse-panel.open{display:block;animation:fadeSlideUp 0.3s ease forwards;}
+  .imp-title{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--terracotta);font-weight:700;margin-bottom:10px;}
+  .imp-q{font-family:'Playfair Display',serif;font-size:16px;font-weight:400;color:var(--deep);line-height:1.5;margin-bottom:8px;}
+  .imp-q:last-of-type{margin-bottom:0;}
+  .imp-tip{font-size:12px;font-weight:300;color:var(--mid);font-style:italic;line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid rgba(232,221,208,0.6);}
+
+  /* Together note */
+  .together-card{background:linear-gradient(135deg,rgba(122,158,142,0.1),rgba(196,113,74,0.06));border:1px solid rgba(122,158,142,0.2);border-radius:16px;padding:22px 24px;margin-top:16px;}
+  .together-card p{font-size:14px;font-weight:300;color:var(--mid);line-height:1.75;}
+  .together-card strong{color:var(--deep);font-weight:700;}
+
+  .btn-restart{width:100%;margin-top:14px;padding:15px;border:1.5px solid var(--sand);border-radius:12px;background:transparent;font-family:'Lato',sans-serif;font-size:14px;color:var(--mid);cursor:pointer;transition:all 0.2s;}
+  .btn-restart:hover{border-color:var(--mid);color:var(--deep);}
+
+  @media(max-width:480px){
+    .container{padding:28px 16px 60px;}
+    .card,.cmp-card{padding:20px 16px;}
+    .cmp-cols{grid-template-columns:1fr;gap:10px;}
+    .steps-row{flex-direction:column;align-items:center;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-blob bg-blob-1"></div>
+<div class="bg-blob bg-blob-2"></div>
+<div class="bg-blob bg-blob-3"></div>
+
+<div class="container">
+
+<header>
+  <div class="header-eyebrow">Für euch zwei</div>
+  <h1>Unser<br><em>Check-in</em></h1>
+  <p class="header-sub">10 Minuten nur für euch. Ehrlich, neugierig, ohne Agenda.</p>
+  <div class="divider"></div>
+</header>
+
+<!-- START -->
+<div id="start-screen">
+  <div class="card start-card">
+    <div class="start-icon">🌱</div>
+    <p class="start-desc">Jede Person füllt den Check-in für sich aus – ohne die Antworten der anderen zu sehen. Danach gibt es eine gemeinsame Auswertung mit Gesprächsimpulsen.</p>
+    <div class="steps-row">
+      <span class="step-pill">① Person 1 füllt aus</span>
+      <span class="step-pill">② Person 2 füllt aus</span>
+      <span class="step-pill">③ Gemeinsame Auswertung</span>
+    </div>
+    <button class="btn-next btn-p1" onclick="startPerson(1)">Person 1 startet →</button>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-wrap" style="display:none">
+  <div class="progress-bar-wrap" id="pb-wrap">
+    <div class="progress-bar-fill" id="pb-fill"></div>
+  </div>
+  <div class="step-label" id="step-lbl"></div>
+</div>
+
+<!-- FLOW -->
+<div id="flow" style="display:none">
+  <div id="badge-wrap"></div>
+
+  <div class="question-block" id="q1">
+    <div class="card" id="q1-card">
+      <div class="question-number" id="q1-num">Frage 01 · Energie</div>
+      <div class="question-text">Wie gefüllt ist dein Akku gerade – ehrlich?</div>
+      <div class="question-hint">Nicht wie er sein sollte. Wie er ist.</div>
+      <div class="scale-wrap" id="q1-scale"></div>
+      <div class="scale-labels"><span>Leer 🪫</span><span>Voll 🔋</span></div>
+    </div>
+    <div class="nav"><button class="btn-next" id="q1-nxt" onclick="goQ(2)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q2">
+    <div class="card" id="q2-card">
+      <div class="question-number" id="q2-num">Frage 02 · Stimmung</div>
+      <div class="question-text">Was ist gerade das prägende Gefühl in dir?</div>
+      <div class="question-hint">Wähle was am ehesten stimmt – mehrere okay.</div>
+      <div class="option-list" id="q2-opts">
+        <button class="option-btn" onclick="pickOpt('q2',this)">😮‍💨 Erschöpft, aber irgendwie okay</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">😤 Angespannt / reizbar</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">😌 Ruhig und geerdet</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">🥹 Dankbar / gerührt</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">😔 Traurig oder leer</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">😟 Überwältigt / überfordert</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">🥰 Verbunden und glücklich</button>
+        <button class="option-btn" onclick="pickOpt('q2',this)">🌀 Diffus – ich weiß es selbst nicht</button>
+      </div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(1)">← Zurück</button><button class="btn-next" id="q2-nxt" onclick="goQ(3)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q3">
+    <div class="card" id="q3-card">
+      <div class="question-number" id="q3-num">Frage 03 · Last</div>
+      <div class="question-text">Was liegt dir gerade am schwersten auf den Schultern?</div>
+      <div class="question-hint">Kein Urteil. Einfach sagen, was ist.</div>
+      <textarea id="q3-txt" placeholder="z. B. der Schlafmangel, das Gefühl zu kurz zu kommen, die Arbeit ..." oninput="chkTxt('q3')"></textarea>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(2)">← Zurück</button><button class="btn-next" id="q3-nxt" onclick="goQ(4)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q4">
+    <div class="card" id="q4-card">
+      <div class="question-number" id="q4-num">Frage 04 · Bedürfnis</div>
+      <div class="question-text">Was bräuchtest du gerade am meisten?</div>
+      <div class="question-hint">Von mir, von dir selbst, von der Situation.</div>
+      <div class="option-list" id="q4-opts">
+        <button class="option-btn" onclick="pickOpt('q4',this)">🤗 Einfach in den Arm genommen werden</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">🎧 Raum für mich allein</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">💬 Jemand, der wirklich zuhört</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">🙌 Konkrete Hilfe / Entlastung</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">😂 Leichtigkeit und Lachen</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">✅ Klarheit und Struktur</button>
+        <button class="option-btn" onclick="pickOpt('q4',this)">🌿 Einfach mal nichts – Stille</button>
+      </div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(3)">← Zurück</button><button class="btn-next" id="q4-nxt" onclick="goQ(5)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q5">
+    <div class="card" id="q5-card">
+      <div class="question-number" id="q5-num">Frage 05 · Verbindung</div>
+      <div class="question-text">Wie nah fühlen wir uns gerade als Paar?</div>
+      <div class="question-hint">Nicht als Eltern – als zwei Menschen, die sich lieben.</div>
+      <div class="scale-wrap" id="q5-scale"></div>
+      <div class="scale-labels"><span>Weit weg 🌧️</span><span>Sehr nah 🌞</span></div>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(4)">← Zurück</button><button class="btn-next" id="q5-nxt" onclick="goQ(6)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q6">
+    <div class="card" id="q6-card">
+      <div class="question-number" id="q6-num">Frage 06 · Dankbarkeit</div>
+      <div class="question-text">Was hat mein Gegenüber diese Woche getan, das ich wirklich geschätzt habe?</div>
+      <div class="question-hint">Auch das Kleine zählt – vielleicht sogar besonders.</div>
+      <textarea id="q6-txt" placeholder="z. B. nachts aufgestanden, das Frühstück vorbereitet, einfach da gewesen ..." oninput="chkTxt('q6')"></textarea>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(5)">← Zurück</button><button class="btn-next" id="q6-nxt" onclick="goQ(7)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q7">
+    <div class="card" id="q7-card">
+      <div class="question-number" id="q7-num">Frage 07 · Wunsch</div>
+      <div class="question-text">Was würde mir in den nächsten Tagen wirklich helfen?</div>
+      <div class="question-hint">Konkret und ehrlich – was soll anders werden oder mehr sein?</div>
+      <textarea id="q7-txt" placeholder="z. B. 2 Stunden für mich am Samstag, weniger Handy abends ..." oninput="chkTxt('q7')"></textarea>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(6)">← Zurück</button><button class="btn-next" id="q7-nxt" onclick="goQ(8)" disabled>Weiter →</button></div>
+  </div>
+
+  <div class="question-block" id="q8">
+    <div class="card" id="q8-card">
+      <div class="question-number" id="q8-num">Frage 08 · Freude</div>
+      <div class="question-text">Was war dein schönster Moment mit dem Kind / der Familie in letzter Zeit?</div>
+      <div class="question-hint">Lass uns mit etwas Warmem abschließen. 🌻</div>
+      <textarea id="q8-txt" placeholder="Erzähl kurz – ein Moment, der dich innerlich zum Lächeln bringt ..." oninput="chkTxt('q8')"></textarea>
+    </div>
+    <div class="nav"><button class="btn-back" onclick="goQ(7)">← Zurück</button><button class="btn-next" id="q8-nxt" onclick="finishPerson()" disabled>✓ Fertig</button></div>
+  </div>
+</div><!-- /flow -->
+
+<!-- TRANSITION -->
+<div id="trans-screen" style="display:none">
+  <div class="card trans-card" id="trans-card">
+    <div class="trans-icon">🤝</div>
+    <div class="done-badge">✓ Person 1 fertig</div>
+    <div class="trans-title">Jetzt ist Person 2 dran</div>
+    <p class="trans-text">Gebt das Gerät weiter. Person 2 füllt den Check-in für sich aus – ohne die Antworten von Person 1 zu sehen.</p>
+    <button class="btn-next btn-p2" style="max-width:300px;margin:0 auto;display:block" onclick="startPerson(2)">Person 2 startet →</button>
+  </div>
+</div>
+
+<!-- INDIVIDUAL SUMMARY -->
+<div id="sum-screen" style="display:none">
+  <div class="sum-header">
+    <span class="sum-heart" id="sum-heart">💛</span>
+    <div class="sum-title" id="sum-title">Dein Check-in</div>
+    <div class="sum-sub" id="sum-sub"></div>
+  </div>
+  <div class="card">
+    <div class="sum-sec-title" id="sum-sec1">Wie geht's dir?</div>
+    <div class="sum-item"><div class="sum-q">Akku-Stand</div><div class="sum-a" id="s-q1">–</div></div>
+    <div class="sum-item"><div class="sum-q">Prägendes Gefühl</div><div class="sum-a" id="s-q2">–</div></div>
+    <div class="sum-item"><div class="sum-q">Was gerade schwer ist</div><div class="sum-a" id="s-q3">–</div></div>
+    <div class="sum-item" style="border:none;margin:0;padding:0"><div class="sum-q">Was ich brauche</div><div class="sum-a" id="s-q4">–</div></div>
+  </div>
+  <div class="card">
+    <div class="sum-sec-title" id="sum-sec2">Wir zwei</div>
+    <div class="sum-item"><div class="sum-q">Nähe als Paar</div><div class="sum-a" id="s-q5">–</div></div>
+    <div class="sum-item"><div class="sum-q">Was ich an dir geschätzt habe</div><div class="sum-a" id="s-q6">–</div></div>
+    <div class="sum-item"><div class="sum-q">Was mir helfen würde</div><div class="sum-a" id="s-q7">–</div></div>
+    <div class="sum-item" style="border:none;margin:0;padding:0"><div class="sum-q">Schönster Moment</div><div class="sum-a" id="s-q8">–</div></div>
+  </div>
+  <div id="sum-action"></div>
+</div>
+
+<!-- JOINT SCREEN -->
+<div id="joint-screen" style="display:none">
+  <div class="joint-header">
+    <div class="joint-emoji">💑</div>
+    <div class="joint-title">Euer Check-in</div>
+    <p class="joint-sub">Lest gemeinsam – und hört einander zu.</p>
+  </div>
+  <div id="joint-content"></div>
+  <div class="together-card">
+    <p><strong>Spielregel:</strong> Erst zuhören, nicht lösen. Fragt einander: <em>„Was habe ich verstanden?"</em> – und dann: <em>„Was brauchst du von mir?"</em></p>
+  </div>
+  <button class="btn-restart" onclick="restart()">↺ Neuen Check-in starten</button>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+const DATA = {1:{}, 2:{}};
+let CP = 0; // current person
+let impId = 0;
+const TOTAL = 8;
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+function startPerson(p) {
+  CP = p;
+  hide('start-screen'); hide('trans-screen'); hide('sum-screen');
+  buildScales(p);
+  resetInputs();
+  styleForPerson(p);
+  show('progress-wrap'); show('flow');
+  goQ(1);
+}
+
+function styleForPerson(p) {
+  // badge
+  document.getElementById('badge-wrap').innerHTML =
+    `<div class="person-badge pb-badge-p${p}"><span class="badge-dot bd-p${p}"></span>Person ${p}</div>`;
+  // progress
+  document.getElementById('pb-wrap').className = `progress-bar-wrap pb-p${p}`;
+  // cards & buttons
+  for(let n=1;n<=8;n++){
+    const c = document.getElementById(`q${n}-card`);
+    if(c) c.className = 'card' + (p===2?' card-p2':'');
+    const nm = document.getElementById(`q${n}-num`);
+    if(nm) nm.className = 'question-number' + (p===2?' qnum-p2':'');
+    const b = document.getElementById(`q${n}-nxt`);
+    if(b){ b.className = `btn-next btn-p${p}`; b.disabled = true; }
+  }
+}
+
+function buildScales(p) {
+  ['q1','q5'].forEach(qid => {
+    const w = document.getElementById(`${qid}-scale`);
+    w.innerHTML = '';
+    for(let i=1;i<=10;i++){
+      const b = document.createElement('button');
+      b.className = 'scale-btn'; b.dataset.val = i; b.textContent = i;
+      b.onclick = () => pickScale(qid, i, p);
+      w.appendChild(b);
+    }
+  });
+}
+
+function resetInputs() {
+  document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel-scale-p1','sel-scale-p2'));
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('sel-opt-p1','sel-opt-p2'));
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function goQ(n) {
+  document.querySelectorAll('.question-block').forEach(q => q.classList.remove('active'));
+  document.getElementById('q'+n).classList.add('active');
+  document.getElementById('step-lbl').textContent = `Frage ${n} von ${TOTAL} · Person ${CP}`;
+  document.getElementById('pb-fill').style.width = ((n-1)/TOTAL*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Input handlers ────────────────────────────────────────────────────────────
+function pickScale(qid, val, p) {
+  DATA[CP][qid] = val;
+  document.querySelectorAll(`#${qid}-scale .scale-btn`).forEach(b => {
+    b.classList.remove('sel-scale-p1','sel-scale-p2');
+    if(parseInt(b.dataset.val)===val) b.classList.add(`sel-scale-p${CP}`);
+  });
+  const btn = document.getElementById(`${qid}-nxt`);
+  if(btn) btn.disabled = false;
+}
+
+function pickOpt(qid, el) {
+  const sel = `sel-opt-p${CP}`;
+  const other = `sel-opt-p${CP===1?2:1}`;
+  el.classList.remove(other);
+  el.classList.toggle(sel);
+  const list = el.closest('.option-list');
+  const picked = list.querySelectorAll('.'+sel);
+  DATA[CP][qid] = [...picked].map(b=>b.textContent.trim()).join(', ');
+  const btn = document.getElementById(`${qid}-nxt`);
+  if(btn) btn.disabled = picked.length===0;
+}
+
+function chkTxt(qid) {
+  const v = document.getElementById(`${qid}-txt`).value.trim();
+  DATA[CP][qid] = v;
+  const btn = document.getElementById(`${qid}-nxt`);
+  if(btn) btn.disabled = v.length < 3;
+}
+
+// ── Finish person ─────────────────────────────────────────────────────────────
+function finishPerson() {
+  hide('flow'); hide('progress-wrap');
+  const a = DATA[CP], p = CP;
+
+  document.getElementById('sum-heart').textContent = p===1?'🟠':'🟢';
+  document.getElementById('sum-title').textContent = `Check-in · Person ${p}`;
+  document.getElementById('sum-sub').textContent = p===1
+    ? 'Gut gemacht! Gebt das Gerät nun an Person 2 weiter.'
+    : 'Beide haben ausgefüllt – bereit für die gemeinsame Auswertung!';
+
+  const s1 = document.getElementById('sum-sec1');
+  s1.className = `sum-sec-title c${p}`;
+
+  document.getElementById('s-q1').textContent = a.q1 ? battLbl(a.q1) : '–';
+  document.getElementById('s-q2').textContent = a.q2 || '–';
+  document.getElementById('s-q3').textContent = a.q3 || '–';
+  document.getElementById('s-q4').textContent = a.q4 || '–';
+  document.getElementById('s-q5').textContent = a.q5 ? proxLbl(a.q5) : '–';
+  document.getElementById('s-q6').textContent = a.q6 || '–';
+  document.getElementById('s-q7').textContent = a.q7 || '–';
+  document.getElementById('s-q8').textContent = a.q8 || '–';
+
+  const act = document.getElementById('sum-action');
+  act.innerHTML = p===1
+    ? `<button class="btn-next btn-p2" style="width:100%;margin-top:14px" onclick="goTrans()">Weiter → Person 2 ist dran</button>`
+    : `<button class="big-eval-btn" onclick="showJoint()">💑 Euer gemeinsamer Check-in</button>`;
+
+  show('sum-screen');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goTrans() {
+  hide('sum-screen');
+  const c = document.getElementById('trans-card');
+  c.style.animation='none'; c.style.opacity='0';
+  setTimeout(()=>{ c.style.animation=''; c.style.opacity=''; },10);
+  show('trans-screen');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Joint ─────────────────────────────────────────────────────────────────────
+function showJoint() {
+  hide('sum-screen');
+  impId = 0;
+  const a1 = DATA[1], a2 = DATA[2];
+  const jc = document.getElementById('joint-content');
+  jc.innerHTML = '';
+
+  jc.appendChild(scaleBlock('Energie · Akku-Stand', a1.q1, a2.q1, 'Leer 🪫','Voll 🔋', imp_energy(a1.q1,a2.q1)));
+  jc.appendChild(textBlock('Stimmung · Prägendes Gefühl', a1.q2, a2.q2, imp_mood(a1.q2,a2.q2)));
+  jc.appendChild(textBlock('Last · Was gerade schwer ist', a1.q3, a2.q3, imp_load()));
+  jc.appendChild(textBlock('Bedürfnis · Was ich brauche', a1.q4, a2.q4, imp_need(a1.q4,a2.q4)));
+  jc.appendChild(scaleBlock('Verbindung · Nähe als Paar', a1.q5, a2.q5, 'Weit weg 🌧️','Sehr nah 🌞', imp_proximity(a1.q5,a2.q5)));
+  jc.appendChild(textBlock('Dankbarkeit · Was ich geschätzt habe', a1.q6, a2.q6, imp_thanks()));
+  jc.appendChild(textBlock('Wunsch · Was mir helfen würde', a1.q7, a2.q7, imp_wish()));
+  jc.appendChild(textBlock('Freude · Schönster Moment', a1.q8, a2.q8, imp_joy()));
+
+  show('joint-screen');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function scaleBlock(label, v1, v2, lLow, lHigh, imp) {
+  const id = 'ip'+(impId++);
+  const d = Math.abs((v1||0)-(v2||0));
+  const p1 = v1?Math.max(2,(v1/10)*96):2;
+  const p2 = v2?Math.max(2,(v2/10)*96):2;
+
+  const el = document.createElement('div');
+  el.className = 'cmp-card';
+  el.innerHTML = `
+    <div class="cmp-label">${label}</div>
+    <div class="scale-vis">
+      <div class="scale-nums-row">
+        <div><div class="cmp-head c1">Person 1</div><span class="scale-big c1">${v1||'–'}</span><span style="font-size:12px;color:var(--light)">/10</span></div>
+        <div style="text-align:right"><div class="cmp-head c2">Person 2</div><span class="scale-big c2">${v2||'–'}</span><span style="font-size:12px;color:var(--light)">/10</span></div>
+      </div>
+      <div class="scale-track">
+        <div class="scale-dot sd-p1" style="left:${p1}%"></div>
+        <div class="scale-dot sd-p2" style="left:${p2}%"></div>
+      </div>
+      <div class="scale-end-labels"><span>${lLow}</span><span>${lHigh}</span></div>
+    </div>
+    ${d>=4?`<div class="diff-strip show">⚡ Unterschied von ${d} Punkten – hier lohnt sich ein offenes Gespräch.</div>`:''}
+    ${impBtn(id,imp)}
+  `;
+  return el;
+}
+
+function textBlock(label, v1, v2, imp) {
+  const id = 'ip'+(impId++);
+  const el = document.createElement('div');
+  el.className = 'cmp-card';
+  el.innerHTML = `
+    <div class="cmp-label">${label}</div>
+    <div class="cmp-cols">
+      <div><div class="cmp-head c1">Person 1</div><div class="cmp-val">${v1||'<em>–</em>'}</div></div>
+      <div><div class="cmp-head c2">Person 2</div><div class="cmp-val">${v2||'<em>–</em>'}</div></div>
+    </div>
+    ${impBtn(id,imp)}
+  `;
+  return el;
+}
+
+function impBtn(id, imp) {
+  if(!imp) return '';
+  return `<button class="impulse-btn" onclick="toggleImp('${id}')">💬 Gesprächsimpuls</button>
+  <div class="impulse-panel" id="${id}">
+    <div class="imp-title">${imp.title}</div>
+    ${imp.qs.map(q=>`<div class="imp-q">„${q}"</div>`).join('')}
+    ${imp.tip?`<div class="imp-tip">${imp.tip}</div>`:''}
+  </div>`;
+}
+
+function toggleImp(id) {
+  const p = document.getElementById(id);
+  p.classList.toggle('open');
+  const b = p.previousElementSibling;
+  b.textContent = p.classList.contains('open') ? '✕ Schließen' : '💬 Gesprächsimpuls';
+}
+
+// ── Impulse content ───────────────────────────────────────────────────────────
+function imp_energy(v1,v2) {
+  const d = Math.abs((v1||0)-(v2||0));
+  if(d>=4) return {
+    title:'Großer Unterschied – Raum geben',
+    qs:['Was wünscht du dir, damit ihr zusammen zufriedener seid?',
+        'Wie kannst du der erschöpfteren Person heute etwas abnehmen?',
+        'Was hilft dir am meisten, wenn dein Akku leer ist?'],
+    tip:'Kein Wettkampf um Erschöpfung – beide Erfahrungen sind gültig.'
+  };
+  if((v1||0)<=4 && (v2||0)<=4) return {
+    title:'Ihr seid beide erschöpft',
+    qs:['Was ist das Mindeste, das ihr euch diese Woche schenken könnt?',
+        'Was würde euch beiden als nächstes wirklich helfen?'],
+    tip:'Wenn beide leer sind, hilft es, konkret und klein zu denken.'
+  };
+  return {
+    title:'Energie im Blick',
+    qs:['Wie merkst du, wenn dein Partner auf Reserve läuft?',
+        'Was tut dir gut, um wieder aufzutanken?']
+  };
+}
+
+function imp_mood(v1,v2) {
+  const neg = ['😤','😔','😟'];
+  const p1n = neg.some(e=>(v1||'').includes(e));
+  const p2n = neg.some(e=>(v2||'').includes(e));
+  if(p1n&&p2n) return {
+    title:'Beide unter Druck',
+    qs:['Was braucht ihr beide – und was könnt ihr einander geben?',
+        'Gibt es etwas, das ihr gemeinsam leichter machen könntet?'],
+    tip:'Geteilte Schwierigkeit verbindet – wenn man sie ausspricht.'
+  };
+  if(p1n||p2n) return {
+    title:'Unterschiedliche Stimmungen',
+    qs:['Was darf die Person, der es schlechter geht, von dir brauchen?',
+        'Was ist der eine Satz, den sie gerade hören möchte?']
+  };
+  return {
+    title:'Stimmung teilen',
+    qs:['Was trägt gerade am meisten zu deiner Stimmung bei?',
+        'Gibt es etwas, das du mit mir teilen möchtest?']
+  };
+}
+
+function imp_load() {
+  return {
+    title:'Über die Last sprechen',
+    qs:['Was würde deine Last leichter machen – konkret und jetzt?',
+        'Habe ich gewusst, dass dich das so belastet?',
+        'Wünscht du dir, dass ich etwas davon übernehme?'],
+    tip:'Zuerst nur zuhören – ohne direkt zu lösen.'
+  };
+}
+
+function imp_need(v1,v2) {
+  const a1 = (v1||'').split(',').map(s=>s.trim());
+  const a2 = (v2||'').split(',').map(s=>s.trim());
+  const same = a1.some(n=>n.length>2&&a2.includes(n));
+  if(same) return {
+    title:'Ähnliche Bedürfnisse – gute Basis',
+    qs:['Ihr braucht gerade Ähnliches – wie könnt ihr euch gegenseitig darin unterstützen?',
+        'Was wäre eine kleine, konkrete Geste dafür?']
+  };
+  return {
+    title:'Verschiedene Bedürfnisse',
+    qs:['Wie kann ich dein Bedürfnis unterstützen, ohne meines zu opfern?',
+        'Was wünscht du dir, damit ihr zusammen zufriedener seid?',
+        'Können wir ein konkretes "Geschenk" füreinander vereinbaren?'],
+    tip:'Verschiedene Bedürfnisse sind normal – wichtig ist, dass beide gesehen werden.'
+  };
+}
+
+function imp_proximity(v1,v2) {
+  const d = Math.abs((v1||0)-(v2||0));
+  const avg = ((v1||5)+(v2||5))/2;
+  if(d>=4) return {
+    title:'Ihr erlebt eure Nähe sehr unterschiedlich',
+    qs:['Was wünscht du dir, damit ihr zusammen zufriedener seid?',
+        'Was lässt dich Distanz spüren – und was baut Brücken für dich?',
+        'Was bräuchtest du, um dich näher zu fühlen?'],
+    tip:'Kein Richtig oder Falsch – beide Wahrnehmungen sind real.'
+  };
+  if(avg<=4) return {
+    title:'Ihr fühlt euch gerade weit voneinander',
+    qs:['Was hat euch zuletzt Distanz gebracht?',
+        'Was war ein Moment, in dem ihr euch nah gefühlt habt – was war da anders?',
+        'Was wäre ein kleiner Schritt aufeinander zu?']
+  };
+  if(avg>=8) return {
+    title:'Ihr fühlt euch nah ✨',
+    qs:['Was trägt gerade zu dieser Nähe bei?',
+        'Wie könnt ihr das auch in stressigen Zeiten pflegen?']
+  };
+  return {
+    title:'Verbindung als Paar',
+    qs:['Was stärkt eure Verbindung – jenseits vom Elternsein?',
+        'Wann habt ihr euch zuletzt bewusst Zeit als Paar genommen?']
+  };
+}
+
+function imp_thanks() {
+  return {
+    title:'Dankbarkeit aussprechen',
+    qs:['Lest euch gegenseitig vor, was ihr geschrieben habt.',
+        'Was bedeutet es dir, das zu hören?'],
+    tip:'Dankbarkeit anzunehmen ist manchmal genauso schwer wie sie zu geben.'
+  };
+}
+
+function imp_wish() {
+  return {
+    title:'Wünsche besprechen',
+    qs:['Welcher Wunsch kann diese Woche erfüllt werden – ganz konkret?',
+        'Was brauchst du von mir, damit dein Wunsch möglich wird?',
+        'Vereinbart etwas Kleines, Konkretes – lieber wenig und verlässlich.']
+  };
+}
+
+function imp_joy() {
+  return {
+    title:'Gemeinsame Freude',
+    qs:['Erzählt euch diese Momente mit allen Details.',
+        'Was macht diese Momente so besonders für euch?'],
+    tip:'Freude teilen verstärkt sie. ✨'
+  };
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function battLbl(n){
+  if(n<=2) return `${n}/10 🪫 Fast leer`;
+  if(n<=4) return `${n}/10 😮‍💨 Ziemlich müde`;
+  if(n<=6) return `${n}/10 🙂 So mittel`;
+  if(n<=8) return `${n}/10 😊 Gut gefüllt`;
+  return `${n}/10 🔋 Voll aufgeladen`;
+}
+function proxLbl(n){
+  if(n<=3) return `${n}/10 🌧️ Fühlt sich weit an`;
+  if(n<=5) return `${n}/10 🌤️ Etwas Distanz`;
+  if(n<=7) return `${n}/10 ☀️ Nah dran`;
+  return `${n}/10 🌞 Sehr nah`;
+}
+function show(id){ document.getElementById(id).style.display=''; }
+function hide(id){ document.getElementById(id).style.display='none'; }
+
+function restart(){
+  DATA[1]={}; DATA[2]={}; impId=0; CP=0;
+  ['sum-screen','flow','progress-wrap','trans-screen','joint-screen'].forEach(hide);
+  document.getElementById('joint-content').innerHTML='';
+  show('start-screen');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
